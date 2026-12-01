@@ -1,0 +1,3 @@
+interface:
+  display_name: "To Image"
+  short_description: "Write image prompts from creative briefs and presets"

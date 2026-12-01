@@ -62,12 +62,12 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(standalone.read('setup/' + relative), source)
             self.assertIn(NEGATIVE_FIXTURE, standalone.read('setup/tests/test_setup.py'))
 
-    def test_google_and_research_are_managed_and_listed_in_the_released_skill_catalog(self):
-        pack_release.build(self.root, 'v2.5.0')
+    def test_new_skills_are_managed_and_listed_in_the_released_skill_catalog(self):
+        pack_release.build(self.root, 'v2.6.0')
         releases = self.root / 'releases'
         kit = unpack((releases / 'agent-skills.zip').read_bytes(),
-                     (releases / 'agent-skills.zip.sha256').read_bytes(), 'v2.5.0')
-        for skill in ('google', 'research'):
+                     (releases / 'agent-skills.zip.sha256').read_bytes(), 'v2.6.0')
+        for skill in ('google', 'research', 'to-image'):
             with self.subTest(skill=skill):
                 self.assertIn(skill, kit['manifest']['skills'])
                 for name in ('SKILL.md', 'agents/openai.yaml'):

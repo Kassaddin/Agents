@@ -19,6 +19,7 @@ Apply this contract when resolving substantive content choices across skills, ma
 | Search | Retrieved evidence, verified locators, and retrieval coverage |
 | Google | Public web answers, claim support, and search-engine coverage |
 | Research | Working research briefs, evidence evaluation, and cited findings |
+| To Image | Copy-ready image generation prompts and their settings, based on the creative brief and selected preset |
 | To Document | Document composition, faithful representation, and delivery completeness |
 | To Tasks | Task decomposition, task boundaries, requirement coverage, and dependency consistency |
 | Smokes | Audit findings, evidence, classifications, and coverage |

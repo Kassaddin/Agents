@@ -208,7 +208,8 @@ class SetupTests(unittest.TestCase):
             b'---\nname: elevated-rights\ndescription: Fixture skill.\n---\n\n# Fixture\n'
         )
         self.assertEqual(installer.plan('v2.3.0')['status'], 'ready')
-        for version, skill in (('v2.4.0', 'google'), ('v2.5.0', 'research')):
+        introduced = (('v2.4.0', 'google'), ('v2.5.0', 'research'), ('v2.6.0', 'to-image'))
+        for version, skill in introduced:
             with self.subTest(version=version, skill=skill):
                 with self.assertRaisesRegex(ReleaseError, 'not the complete kit'):
                     installer.plan(version)

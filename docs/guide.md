@@ -85,6 +85,7 @@ All skills follow the [shared question and assumption rules](../.agents/skills/i
 | `$search` | Located evidence with explicit coverage and limitations |
 | `$google` | Quick cited public web answers based on at least two identifiable search engines when available |
 | `$research` | An initial research brief for user feedback, followed by in-depth cited findings |
+| `$to-image` | A copy-ready image generation prompt and settings from a creative brief and optional preset |
 | `$to-document` | A faithful document after substantive gaps are resolved |
 | `$to-tasks` | Bounded tasks traced to a documented scope and its agreed parent baseline |
 | `$smokes` | An actionable audit report without source corrections |
@@ -112,6 +113,11 @@ Use [Research](../.agents/skills/research/SKILL.md) for an in-depth investigatio
 Research scans the topic and shares a brief for your feedback before it verifies
 claims and follows gaps through successive rounds of investigation. It returns
 cited findings in chat or uses To Document for a requested document.
+
+Use [To Image](../.agents/skills/to-image/SKILL.md) to turn a creative brief into
+one copy-ready image generation prompt and separate ratio and size settings.
+The optional presets are `portrait` (default), `dnd` (with `ch` and `art` variants),
+`yt`, and `mobile`.
 
 ## Coordinate work in one chat
 
@@ -281,7 +287,7 @@ recursively deletes the host or silently reuses an occupied destination.
 
 ## Produce a compatible release
 
-Build with an explicit tag such as `--version v2.5.0`, then publish that same tag
+Build with an explicit tag such as `--version v2.6.0`, then publish that same tag
 with both `agent-skills.zip` and `agent-skills.zip.sha256` as release assets.
 Publication is performed by the user. The repository metadata version alone is
 not evidence of a published release. Keep historical assets available while
