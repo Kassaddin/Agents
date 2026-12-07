@@ -32,14 +32,31 @@ class RoutingTests(unittest.TestCase):
             with self.subTest(control=control), self.assertRaises(routing.RouteError):
                 routing.route(self.config, control)
 
-    def test_implementation_and_refinement_route_differently(self):
-        self.assertEqual(routing.route(self.config, 'implement')['profile'], 'Standard')
-        self.assertEqual(routing.route(self.config, 'refine')['profile'], 'Demanding')
+    def test_checked_defaults_use_approved_codex_pairs(self):
+        capabilities = {
+            'gpt-6-luna': ['low'],
+            'gpt-6.1-terra': ['medium'],
+            'gpt-6.2-sol': ['medium', 'high'],
+        }
+        cases = (
+            (('search', 'backlog'), ('Routine', 'gpt-6-luna', 'low')),
+            (('google', 'implement', 'refine', 'to-tasks', 'smokes'), ('Standard', 'gpt-6.1-terra', 'medium')),
+            (('research',), ('Demanding', 'gpt-6.2-sol', 'high')),
+        )
+        for skills, expected in cases:
+            for skill in skills:
+                with self.subTest(skill=skill):
+                    result = routing.route(self.config, skill, capabilities=capabilities)
+                    self.assertTrue(result['capabilities_checked'])
+                    self.assertEqual((result['profile'], result['model'], result['effort']), expected)
 
-    def test_evidence_workflows_use_their_default_profiles(self):
-        for skill, profile in (('search', 'Routine'), ('google', 'Standard'), ('research', 'Demanding')):
+    def test_scoped_work_can_start_demanding_when_assignment_warrants_it(self):
+        for skill in ('refine', 'to-tasks', 'smokes'):
             with self.subTest(skill=skill):
-                self.assertEqual(routing.route(self.config, skill)['profile'], profile)
+                result = routing.route(self.config, skill, profile='Demanding',
+                                       capabilities={'gpt-6.2-sol': ['high']})
+                self.assertEqual((result['profile'], result['model'], result['effort'],
+                                  result['automatic_escalations_used']), ('Demanding', 'gpt-6.2-sol', 'high', 0))
 
     def test_complex_search_can_select_stronger_initial_profile(self):
         result = routing.route(self.config, 'search', profile='Demanding')
@@ -61,9 +78,10 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(result['profile'], 'Demanding')
 
     def test_demanding_escalates_effort_on_same_model(self):
-        initial = routing.route(self.config, 'smokes')
-        result = routing.route(self.config, 'smokes', escalate_from='Demanding',
-                               used_escalations=0, current_model=initial['model'])
+        capabilities = {'gpt-6.2-sol': ['high', 'xhigh']}
+        initial = routing.route(self.config, 'research', capabilities=capabilities)
+        result = routing.route(self.config, 'research', escalate_from='Demanding',
+                               used_escalations=0, current_model=initial['model'], capabilities=capabilities)
         self.assertEqual(result['model'], initial['model'])
         self.assertEqual(result['effort'], 'xhigh')
 
@@ -88,13 +106,19 @@ class RoutingTests(unittest.TestCase):
         gemini = routing.route(self.config, 'implement', capabilities={'gemini-4-carbon': ['low', 'medium']})
         self.assertEqual((gemini['status'], gemini['model']), ('ready', 'gemini-4-carbon'))
 
+    def test_standard_uses_sol_when_terra_cannot_meet_required_effort(self):
+        capabilities = {'gpt-6.1-terra': ['low'], 'gpt-6.2-sol': ['medium'], 'claude-sonnet-5.5': ['medium']}
+        result = routing.route(self.config, 'refine', capabilities=capabilities)
+        self.assertEqual((result['status'], result['profile'], result['model'], result['effort'],
+                          result['automatic_escalations_used']), ('ready', 'Standard', 'gpt-6.2-sol', 'medium', 0))
+
     def test_candidate_with_unsupported_effort_is_skipped(self):
-        result = routing.route(self.config, 'refine', capabilities={'gpt-6.2-sol': ['medium'], 'claude-opus-5.5': ['high']})
+        result = routing.route(self.config, 'research', capabilities={'gpt-6.2-sol': ['medium'], 'claude-opus-5.5': ['high']})
         self.assertEqual((result['model'], result['effort']), ('claude-opus-5.5', 'high'))
 
     def test_demanding_escalation_stays_on_current_model_or_blocks(self):
         capabilities = {'gpt-6.2-sol': ['xhigh'], 'gemini-4-neon': ['high']}
-        initial = routing.route(self.config, 'smokes', capabilities=capabilities)
+        initial = routing.route(self.config, 'smokes', profile='Demanding', capabilities=capabilities)
         self.assertEqual((initial['status'], initial['model'], initial['effort']), ('ready', 'gemini-4-neon', 'high'))
         with self.assertRaisesRegex(routing.RouteError, 'requires the current worker model'):
             routing.route(self.config, 'smokes', escalate_from='Demanding', used_escalations=0,

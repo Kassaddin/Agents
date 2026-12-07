@@ -28,11 +28,17 @@ otherwise obtain it for the identified work. Search-only standing approval
 does not authorize other workers. A `never` prohibition remains binding even
 with ordinary action consent.
 
-Check actual host support for temporary sub-agents, fresh contexts, model/effort
-selection, capacity, pausing, and termination. Use supported controls only.
-If a required capability is unavailable, explain the blocked outcome and ask
-for a suitable alternative; do not silently do production in the master or
-substitute persistent chats. Do not claim to change the master's own model.
+Use one canonical kit and the active app's native controls. Verify the app and
+version, discovery of this kit, temporary-worker lifecycle, bounded briefs and
+result handoffs, model and effort selection, capacity, and usage coverage where
+available. Use a separately verified thin adapter for each of Codex Desktop,
+the standalone GitHub Copilot app, and Antigravity App. Verify each app's
+mapping and supported controls before use. When native discovery misses the
+kit, use an explicitly authorized mapping or entry point to the canonical
+copy and verify discovery in the app. If a required invocation lacks a necessary
+control, record the blocker and handle any needed alternative under the shared
+question gate. Omit optional work when safe admission or accounting cannot
+be established. Keep activation and coordination in this chat.
 
 ## Assign and route work
 
@@ -44,26 +50,33 @@ for an identified assigned worker. Neither control entry uses a worker profile. 
 production also belongs to a bounded worker assignment, using an explicitly
 selected approved profile rather than an invented skill mapping.
 
-Only the master creates or resumes workers. Give each a fresh, bounded brief
-following the worker contract; pass references and necessary facts rather than
-the full conversation. Workers request dependent skill invocations from the
-master and wait for their prerequisites. Preserve caller continuation and
-reuse an active matching invocation instead of creating Refine/Glossary or
-Backlog/Refine loops. An ordinary follow-up may resume the same live invocation;
-after completion, a new invocation uses a fresh worker.
+Only the master creates or resumes workers. Give a fresh worker the bounded
+brief defined in the worker contract. Workers request dependent skill
+invocations from the master and wait for their prerequisites. Reuse compatible
+active invocations and, when permitted, accepted and verified results that still
+meet the caller's needs. Keep the same brief's identity, route, and escalation
+count on live follow-up and pass only relevant changes. Use a fresh worker for
+a new invocation after completion.
 
 Keep one configuration, [profiles.yaml](references/profiles.yaml), as the
 authoritative model/effort and skill-default mapping. Read it when dispatching;
 do not duplicate mappings in individual skills or `agents/openai.yaml`.
-Select the least-intensive suitable approved profile, starting from the skill's
-default and adjusting for complexity, uncertainty, impact, and verification.
-For an unmapped project-local skill, explicitly select a suitable configured
-profile. Urgency changes scheduling priority, never acceptance or permissions.
+Start from the skill default and select the least-intensive approved profile
+that can meet the assignment's acceptance criteria. Use Routine for bounded
+mechanical work with clear inputs and directly checkable results. Use Standard
+for a scoped decision, settled-baseline decomposition, or audit with explicit
+checks. Start with Demanding when the assignment foreseeably requires broad
+synthesis, consequential judgment, or difficult verification. For an unmapped
+project-local skill, explicitly select a suitable configured profile. Urgency
+changes scheduling priority. Permissions, protected effects, and acceptance
+follow their existing gates for every profile.
 
-Each profile lists ordered candidate models (GPT, Claude, Gemini) with their
-efforts. A route uses the first candidate whose model and effort the host
-supports; later candidates are fallbacks, not escalations. When no host
-capabilities are supplied, the first candidate is returned unchecked.
+Before dispatch, verify the exact model and effort on the active worker surface.
+Use the first approved candidate in the selected profile whose pair is verified
+and meets the assignment's needs and required effort. An approved supported
+fallback within the profile keeps the escalation count. Treat an unchecked
+route as a proposal. If a required invocation has no suitable supported route,
+record the blocker and use the shared question gate for any needed decision.
 
 The read-only [routing helper](scripts/route.py) validates configuration and
 resolves an initial route or one escalation. It neither discovers host
@@ -77,20 +90,22 @@ python -B <orchestrator-folder>/scripts/route.py --skill implement --escalate-fr
 python -B <orchestrator-folder>/scripts/route.py --skill refine --escalate-from Demanding --used-escalations 0 --current-model claude-opus-5.5
 ```
 
-Allow at most one automatic escalation per assignment, across all its workers
-and follow-ups. A replacement keeps the assignment's existing count. Each
-escalation requires an explicit known count, including zero for the first one.
-An initial route starts at zero. Choose a stronger
-approved supported profile, or the configured higher effort for Demanding.
-Missing permissions, evidence, or user decisions require resolution, not more
-effort. If no suitable approved supported route exists, ask and wait. A
-replacement worker receives no previous worker's temporary grants.
+Explicitly select the initial route with an escalation count of zero. Allow at
+most one automatic escalation per assignment across replacements and follow-ups,
+with an explicit known count and a specific reasoning or verification gap.
+Choose a stronger approved supported profile or the configured higher effort
+on the active Demanding model. Complete admission again before issue.
+Resolve missing permissions, evidence, or user decisions through their own
+gates. Waiting and uncertain usage require reconciliation of the affected
+state. A replacement worker receives no previous worker's temporary grants.
 
-Dispatch ready, independent assignments within actual available capacity.
-Serialize overlapping writes, canonical-record updates, and shared context
-maintenance. A dependency wait must not deadlock by occupying every usable
-worker slot; safely suspend/release a waiting worker with a compact continuation
-when needed. Replacement follows the same permission and escalation rules.
+The master keeps one live run ledger for admission, reservations, and recovery
+under the worker contract. Default to one active worker and overlap only ready
+assignments that can make meaningful independent progress. Apply the launch
+allowance and advisory whole-run token target before dispatch, and protect
+headroom for required closeout. Keep dependent work and shared writes in
+sequence. Preserve the continuation and safely release waiting capacity when
+needed. Use host confirmation to reconcile occupied slots and issued work.
 
 ## Coordinate gates and acceptance
 
@@ -127,8 +142,10 @@ Use the request's one caller-owned checkpoint and canonical decision record.
 Record compact pending continuations there only when authorized; keep a brief
 request in chat when sufficient. Do not create per-worker project folders,
 transcripts, duplicated context, independent decision logs, or worker histories.
-Hold ephemeral dispatch state and grants in runtime conversation state, outside
-the project. Never restore a temporary grant merely from a persisted checkpoint.
+Hold ephemeral dispatch state in the master ledger and temporary grants in live
+conversation state. Never restore a temporary grant from a persisted checkpoint.
+Use native compaction when it helps preserve a usable continuation. Secure the
+necessary state first, and account for compaction under the run's token target.
 
 Release finished workers after accepted results and context disposition. Use
 host termination/release support when available; otherwise stop assigning work
@@ -137,5 +154,14 @@ when permitted. Do not promise erasure of host-retained history. Cancellation or
 deactivation safely stops remaining execution and revokes temporary grants.
 
 Deliver the consolidated result, meaningful verification, blockers, pending
-context/artifact updates, and any authorized assumed answers. Complete the
-request only when its agreed outcomes and necessary checks are satisfied.
+context/artifact updates, and any authorized assumed answers. Include actual
+model and effort where confirmed, token usage coverage and overrun or
+uncertainty, and separately attributable billed cost when available. Complete
+the request only when its agreed outcomes and necessary checks are satisfied.
+
+For a routing comparison, repeat comparable assignments on the same account
+and service mode with the same acceptance criteria. Compare the actual model
+and effort mix, first-pass and final acceptance, retries, escalations,
+coordination time, end-to-end latency, whole-run token use, and coverage.
+Compare billed cost where attributable. Preserve required workflows and
+verification in each run.

@@ -1,7 +1,7 @@
 schema_version: 2
 max_automatic_escalations: 1
-# Candidates are ordered by preference. Routing picks the first one whose model
-# and effort the host reports as supported.
+# Candidates are ordered by preference. The master verifies suitability and
+# host support for the exact model and effort before dispatch.
 profiles:
   Routine:
     candidates:
@@ -13,6 +13,8 @@ profiles:
         effort: low
   Standard:
     candidates:
+      - model: gpt-6.1-terra
+        effort: medium
       - model: gpt-6.2-sol
         effort: medium
       - model: claude-sonnet-5.5
@@ -45,7 +47,7 @@ skill_profiles:
   create-skill: Standard
   to-document: Standard
   to-image: Standard
-  refine: Demanding
+  refine: Standard
   research: Demanding
-  to-tasks: Demanding
-  smokes: Demanding
+  to-tasks: Standard
+  smokes: Standard
