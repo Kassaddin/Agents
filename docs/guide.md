@@ -123,8 +123,13 @@ The optional presets are `portrait` (default), `dnd` (with `ch` and `art` varian
 
 Invoke `$orchestrator` to make the current chat the master for subsequent work
 until you stop the mode. The master handles clarification, dispatch, acceptance,
-and final delivery; temporary workers perform the actual skill workflows. Each
-invocation, including a dependency, receives a worker. Other chats are unaffected.
+and final delivery. It can handle bounded, low-risk mechanical work directly.
+Independent verification and complex work require temporary workers. When both
+routes qualify, the master recommends one with a reason and waits for your
+choice once per assignment. Related steps share that choice. Material changes
+trigger reassessment. Attaching `elevated-rights` explicitly selects the
+recommendation automatically. Delegation and access still require authorization.
+Other chats are unaffected.
 The host must support temporary sub-agents and the selected settings; unavailable
 capabilities are reported instead of silently replaced with persistent chats.
 
@@ -138,7 +143,7 @@ priority without lowering acceptance. Routing grants no resource or action permi
 
 Workers send questions and permission requests to the master. The master
 applies the shared question rules across the task. It also handles the user's
-elevated rights command as a control operation for one identified worker.
+elevated rights command as a control operation for the selected executor.
 
 Workers return verified results and context deltas. The master accepts them and
 coordinates authorized Project Context reconciliation, keeping existing decisions
@@ -150,7 +155,7 @@ retain internal history. No persistent service or personal installation is added
 
 Use an explicit `elevated rights` command in the task request or during work.
 In ordinary chat this applies to the agent performing the current task. In
-Orchestrator mode it applies to one identified worker's assignment. The agent
+Orchestrator mode it applies to the selected master or worker for one assignment. The agent
 states the scoped resources and effects before using the grant for eligible
 local `ask` decisions. Follow the [Init contract](../.agents/skills/init/references/elevated-rights-contract.md)
 for expiration, protected effects, and compatibility with host protocols.
