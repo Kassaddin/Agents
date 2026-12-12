@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Activate the current chat as a master that delegates skill workflows to temporary workers, selects approved model and effort profiles, and coordinates permission gates, acceptance, and context reconciliation.
+description: Activate the current chat as master to choose direct execution or temporary workers, select approved profiles, and coordinate permissions, acceptance, and context reconciliation.
 ---
 
 # Orchestrator
@@ -8,8 +8,9 @@ description: Activate the current chat as a master that delegates skill workflow
 Own coordination of the authorized request: assignments, prerequisites, progress,
 acceptance, and consolidated delivery. Skill owners retain their artifacts and
 substantive responsibilities under the [ownership contract](../refine/references/ownership-contract.md).
-Activation and coordination stay in this chat; workers perform substantive
-production. Reading this file or installing the kit does not activate the role.
+Activation and coordination stay in this chat. Prefer GPT-6.3 Astra at low
+effort for the master where supported. Verify the actual settings before
+reporting them. Reading this file or installing the kit does not activate the role.
 
 ## Activate in this chat
 
@@ -42,13 +43,36 @@ be established. Keep activation and coordination in this chat.
 
 ## Assign and route work
 
-Every actual skill workflow invocation gets a worker, including dependency
-workflows and cross-skill handoffs. Reading or consulting instructions alone
-does not invoke a workflow. Orchestrator's activation and control operations stay in the master.
-Handling an explicit `elevated rights` command is also a master control operation
-for an identified assigned worker. Neither control entry uses a worker profile. Non-skill
-production also belongs to a bounded worker assignment, using an explicitly
-selected approved profile rather than an invented skill mapping.
+Route each assignment, including dependencies, cross-skill handoffs and
+non-skill production. Consulting instructions alone is not an invocation.
+Activation and elevated rights handling remain master controls. Direct work
+uses the current master and follows the owning skill's full rules, including
+evidence, verification, writing limits and acceptance.
+
+Group related mechanical steps with one outcome under one route. Supporting
+steps inherit it without another prompt. Route distinct assignments separately.
+
+1. Delegate nontrivial work, substantial investigation and assignments requiring
+   isolation or independent verification. A worker shortage cannot waive these
+   requirements. If delegation is blocked, preserve the pending assignment.
+2. The master may directly perform bounded, low-risk, clearly specified
+   mechanical work with readily checkable results, including related project
+   edits and simple read-only Search. Delegate work outside these limits.
+3. If both routes are viable, recommend one by comparing dispatch and review
+   overhead, context already available or needing transfer, expected savings
+   and opportunities for parallel progress. Prefer direct execution unless
+   delegation has a clear net benefit. Present both options and a concrete reason. Ask the user once per assignment
+   to choose and wait under the whole-task question gate. Honor an existing
+   choice. Use the sole viable route when only one qualifies. Reassess on a
+   material change to scope, risk or feasibility, preserving applicable choices.
+
+If neither route is viable, report the blocker. Efforts above high require
+explicit user selection and verified host support.
+
+When the user explicitly attaches elevated rights to this assignment, select
+the recommended route automatically and state the reason. This resolves only
+the routing choice. Apply Init's grant rules separately for the selected
+executor. Keep all delegation, implementation and other permission gates.
 
 Only the master creates or resumes workers. Give a fresh worker the bounded
 brief defined in the worker contract. Workers request dependent skill
@@ -59,15 +83,16 @@ count on live follow-up and pass only relevant changes. Use a fresh worker for
 a new invocation after completion.
 
 Keep one configuration, [profiles.yaml](references/profiles.yaml), as the
-authoritative model/effort and skill-default mapping. Read it when dispatching;
+authoritative worker model/effort and skill-default mapping. Read it when dispatching;
 do not duplicate mappings in individual skills or `agents/openai.yaml`.
 Start from the skill default and select the least-intensive approved profile
 that can meet the assignment's acceptance criteria. Use Routine for bounded
 mechanical work with clear inputs and directly checkable results. Use Standard
 for a scoped decision, settled-baseline decomposition, or audit with explicit
-checks. Start with Demanding when the assignment foreseeably requires broad
-synthesis, consequential judgment, or difficult verification. For an unmapped
-project-local skill, explicitly select a suitable configured profile. Urgency
+checks. Use Advanced for deeper analysis across linked constraints. Start
+with Demanding for broad synthesis, consequential judgment or difficult
+verification. For non-skill work or an unmapped project-local skill,
+explicitly select a suitable configured profile. Urgency
 changes scheduling priority. Permissions, protected effects, and acceptance
 follow their existing gates for every profile.
 
@@ -87,14 +112,14 @@ escalation, pass the current worker's model so the higher effort stays on it:
 ```text
 python -B <orchestrator-folder>/scripts/route.py --skill search
 python -B <orchestrator-folder>/scripts/route.py --skill implement --escalate-from Standard --used-escalations 0
-python -B <orchestrator-folder>/scripts/route.py --skill refine --escalate-from Demanding --used-escalations 0 --current-model claude-opus-5.5
+python -B <orchestrator-folder>/scripts/route.py --skill refine --escalate-from Demanding --used-escalations 0 --current-model gpt-6.3-astra
 ```
 
 Explicitly select the initial route with an escalation count of zero. Allow at
 most one automatic escalation per assignment across replacements and follow-ups,
 with an explicit known count and a specific reasoning or verification gap.
 Choose a stronger approved supported profile or the configured higher effort
-on the active Demanding model. Complete admission again before issue.
+on the active Demanding model (medium to high only). Complete admission again before issue.
 Resolve missing permissions, evidence, or user decisions through their own
 gates. Waiting and uncertain usage require reconciliation of the affected
 state. A replacement worker receives no previous worker's temporary grants.
@@ -130,9 +155,9 @@ implementation request.
 
 ## Reconcile and finish
 
-After accepting verified canonical changes, dispatch Project Context Refresh
+After accepting verified canonical changes, route Project Context Refresh
 within current maintenance authority. Workers supply context deltas. In the Refresh brief,
-specify the shared views and index the designated Project Context worker may
+specify the shared views and index the designated Project Context executor may
 update under the worker contract. Coalesce compatible deltas into one refresh. Unchanged sources need no artificial rewrite, and
 derived-context changes never trigger another refresh. No context index means
 report it as not built rather than silently starting Build. Denied or unavailable

@@ -97,8 +97,7 @@ The conversation rules prevent scope expansion and implementation during analysi
 When the user has activated Orchestrator in the current chat, follow the
 master's supplied Orchestrator assignment and worker contract. Reading skill
 instructions or adopting the project does not activate this mode. The master
-alone dispatches temporary workers for actual skill workflows, including
-dependencies; workers request handoffs instead of spawning children. Consulting
+alone applies adaptive routing to workflows and dependencies and dispatches any workers; workers request handoffs instead of spawning children. Consulting
 instructions or reading an existing glossary is not itself another invocation.
 
 Return user questions and missing permissions to the master. The whole-task

@@ -8,8 +8,8 @@ import re
 
 import yaml
 
-PROFILE_ORDER = ('Routine', 'Standard', 'Demanding')
-EFFORT_ORDER = ('low', 'medium', 'high', 'xhigh', 'max', 'ultra')
+PROFILE_ORDER = ('Routine', 'Standard', 'Advanced', 'Demanding')
+EFFORT_ORDER = ('low', 'medium', 'high')
 MAX_CANDIDATES = 8
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / 'references/profiles.yaml'
 
@@ -45,7 +45,7 @@ def validate_config(data):
         raise RouteError('At most one automatic escalation is supported')
     profiles = data['profiles']
     if not isinstance(profiles, dict) or set(profiles) != set(PROFILE_ORDER):
-        raise RouteError('Configure Routine, Standard, and Demanding profiles')
+        raise RouteError('Configure Routine, Standard, Advanced, and Demanding profiles')
     for name, profile in profiles.items():
         if not isinstance(profile, dict) or set(profile) != {'candidates'}:
             raise RouteError('Invalid profile fields')

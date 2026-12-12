@@ -16,7 +16,7 @@ and resolve conflicts under the contracts before activating a grant.
 
 In ordinary chat, the task performer handles activation for its current task.
 When Orchestrator is active, activation is a master control action for one
-identified live worker. The master handles it without dispatching a worker for
+selected executor (master or worker) under the shared routing rule. The master handles it without dispatching a worker for
 activation. Workers refer activation requests to the master.
 
 Establish the current task, recipient, resources, and covered effects before

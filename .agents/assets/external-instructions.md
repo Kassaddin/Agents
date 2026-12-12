@@ -29,15 +29,14 @@ do not grant access or execution permissions. Personal installation is separate.
 
 Invoke `$orchestrator` from the catalog to activate coordination in this chat.
 Reading the catalog or skill instructions alone does not activate it.
-In active mode the master dispatches temporary workers for actual skill
-workflows, including dependencies; workers return handoff/question requests to
+In active mode the master applies adaptive routing to assignments, including dependencies; workers return handoff/question requests to
 the master. Apply current boundaries and the shared whole-task question gate.
 Profile routing grants no additional access. Outside this mode, use the ordinary
 skill workflows. Orchestrator keeps its routing mapping in one configuration.
 
 Apply [Init's elevated rights contract](skills/init/references/elevated-rights-contract.md)
 when the user explicitly invokes `elevated rights` for current work. In
-Orchestrator mode the master handles activation for one assigned worker. Honor
+Orchestrator mode the master handles activation for one selected executor (master or worker). Honor
 compatible local protocols referenced by authorized host guidance.
 
 <!-- generated-skill-catalog -->

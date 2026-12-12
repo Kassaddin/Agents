@@ -8,6 +8,10 @@ delegation permission and grants no production or implementation authority.
 ## Admission and run accounting
 
 The master keeps one live ledger across continuations of the same request.
+Apply [assignment routing](../SKILL.md#assign-and-route-work) before dispatch.
+Retain the route, rationale and any user choice for the assignment. Direct
+execution consumes no worker slot or launch. Account for all its model calls
+and preserve the same prerequisites, scope, acceptance and closeout checks.
 Track run, invocation, and attempt references, required or supplementary status,
 current route and escalation count, occupied or pending slots, launch count,
 receipts, and the token target, reservations, closeout headroom, and usage
@@ -118,7 +122,7 @@ and verification and omit optional follow-up.
 Tell the worker it is not the master and must not spawn children, expand scope,
 contact the user directly, perform unapproved production, or write master-owned
 coordination state. Loading a dependency's instructions is permitted within
-access authority. To perform a dependency workflow, request a worker from the
+access authority. To perform a dependency workflow, request routing by the
 master. Return a compact continuation before safe suspension. Resume only after
 the master provides the resolved prerequisite.
 
@@ -133,7 +137,7 @@ changes to a continuing live worker and preserve its route. Give replacements
 the minimum complete brief with current prerequisites and references. Existing
 temporary grants expire under their own rules.
 
-For shared context maintenance, only the designated Project Context worker
+For shared context maintenance, only the designated Project Context executor
 assigned an authorized Build or Refresh may write the views and index specified
 in its brief and the [Project Context instructions](../../project-context/SKILL.md).
 The brief must identify the permitted output paths in the selected agent area or
@@ -163,6 +167,11 @@ Use the [Init elevated rights contract](../../init/references/elevated-rights-co
 for activation, covered effects, protected actions, and expiration. Activation
 is a master control operation. Include the recipient's declared scope in the
 live assignment only after the master has handled the user's grant and notice.
+An explicitly attached command selects the recommended route without a
+routing question. Scope the grant to the selected master or worker for this
+assignment under Init. Never transfer it on rerouting, replacement or handoff.
+Resolve any unclear recipient or scope before activation. Automatic routing
+does not answer other questions or authorize delegation.
 
 ## Return, context, and release
 

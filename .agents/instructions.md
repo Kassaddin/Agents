@@ -15,12 +15,11 @@ in reusable instructions.
 Resolve project skill requests from `skills/<name>/SKILL.md` relative to this
 file, loading only the relevant instructions/resources. A user invocation of
 [Orchestrator](skills/orchestrator/SKILL.md) activates the current chat as master;
-reading its instructions alone does not. In that mode route every actual skill
-workflow through the master and a temporary worker, including dependencies.
+reading its instructions alone does not. In that mode the master applies adaptive routing to each assignment, including dependencies.
 Workers inherit the mode and return handoff/question requests to the master
 instead of dispatching more workers. Handle an explicit `elevated rights`
 command as specified in [Init's contract](skills/init/references/elevated-rights-contract.md);
-in Orchestrator mode this is a master control operation for one assigned worker.
+in Orchestrator mode this is a master control operation for one selected executor (master or worker).
 Existing boundary gates remain in force. The context skill is
 named `project-context`; its derived data remains under `context/`.
 

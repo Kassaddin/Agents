@@ -35,13 +35,13 @@ class RoutingTests(unittest.TestCase):
     def test_checked_defaults_use_approved_codex_pairs(self):
         capabilities = {
             'gpt-6-luna': ['low'],
-            'gpt-6.1-terra': ['medium'],
-            'gpt-6.2-sol': ['medium', 'high'],
+            'gpt-6.1-terra': ['low'],
+            'gpt-6.3-astra': ['medium', 'high'],
         }
         cases = (
             (('search', 'backlog'), ('Routine', 'gpt-6-luna', 'low')),
-            (('google', 'implement', 'refine', 'to-tasks', 'smokes'), ('Standard', 'gpt-6.1-terra', 'medium')),
-            (('research',), ('Demanding', 'gpt-6.2-sol', 'high')),
+            (('google', 'implement', 'refine', 'to-tasks', 'smokes'), ('Standard', 'gpt-6.1-terra', 'low')),
+            (('research',), ('Demanding', 'gpt-6.3-astra', 'medium')),
         )
         for skills, expected in cases:
             for skill in skills:
@@ -54,14 +54,14 @@ class RoutingTests(unittest.TestCase):
         for skill in ('refine', 'to-tasks', 'smokes'):
             with self.subTest(skill=skill):
                 result = routing.route(self.config, skill, profile='Demanding',
-                                       capabilities={'gpt-6.2-sol': ['high']})
+                                       capabilities={'gpt-6.3-astra': ['medium']})
                 self.assertEqual((result['profile'], result['model'], result['effort'],
-                                  result['automatic_escalations_used']), ('Demanding', 'gpt-6.2-sol', 'high', 0))
+                                  result['automatic_escalations_used']), ('Demanding', 'gpt-6.3-astra', 'medium', 0))
 
     def test_complex_search_can_select_stronger_initial_profile(self):
         result = routing.route(self.config, 'search', profile='Demanding')
-        self.assertEqual(result['model'], 'gpt-6.2-sol')
-        self.assertEqual(result['effort'], 'high')
+        self.assertEqual(result['model'], 'gpt-6.3-astra')
+        self.assertEqual(result['effort'], 'medium')
         self.assertEqual(result['automatic_escalations_used'], 0)
 
     def test_standard_requires_known_unused_escalation(self):
@@ -69,21 +69,29 @@ class RoutingTests(unittest.TestCase):
             with self.subTest(count=count), self.assertRaises(routing.RouteError):
                 routing.route(self.config, 'implement', escalate_from='Standard', used_escalations=count)
 
-    def test_standard_escalates_once_to_demanding(self):
-        result = routing.route(self.config, 'implement', escalate_from='Standard', used_escalations=0)
-        self.assertEqual((result['profile'], result['effort'], result['automatic_escalations_used']), ('Demanding', 'high', 1))
+    def test_each_profile_can_escalate_one_step(self):
+        for previous, profile, model, effort in (
+            ('Routine', 'Standard', 'gpt-6.1-terra', 'low'),
+            ('Standard', 'Advanced', 'gpt-6.2-sol', 'medium'),
+            ('Advanced', 'Demanding', 'gpt-6.3-astra', 'medium'),
+        ):
+            with self.subTest(previous=previous):
+                result = routing.route(self.config, 'implement', escalate_from=previous, used_escalations=0,
+                                       capabilities={model: [effort]})
+                self.assertEqual((result['profile'], result['model'], result['effort'],
+                                  result['automatic_escalations_used']), (profile, model, effort, 1))
 
     def test_routine_can_skip_to_suitable_stronger_profile(self):
         result = routing.route(self.config, 'search', escalate_from='Routine', profile='Demanding', used_escalations=0)
         self.assertEqual(result['profile'], 'Demanding')
 
     def test_demanding_escalates_effort_on_same_model(self):
-        capabilities = {'gpt-6.2-sol': ['high', 'xhigh']}
+        capabilities = {'gpt-6.3-astra': ['medium', 'high']}
         initial = routing.route(self.config, 'research', capabilities=capabilities)
         result = routing.route(self.config, 'research', escalate_from='Demanding',
                                used_escalations=0, current_model=initial['model'], capabilities=capabilities)
         self.assertEqual(result['model'], initial['model'])
-        self.assertEqual(result['effort'], 'xhigh')
+        self.assertEqual(result['effort'], 'high')
 
     def test_replacement_cannot_receive_second_automatic_escalation(self):
         with self.assertRaises(routing.RouteError):
@@ -96,30 +104,45 @@ class RoutingTests(unittest.TestCase):
             routing.route(self.config, 'implement', used_escalations=1)
 
     def test_unsupported_host_route_is_blocked_when_no_candidate_matches(self):
-        result = routing.route(self.config, 'search', capabilities={'gpt-6.2-sol': ['medium']})
+        result = routing.route(self.config, 'search', capabilities={'gpt-6.3-astra': ['medium']})
         self.assertEqual(result['status'], 'blocked')
         self.assertEqual(result['proposed_route']['profile'], 'Routine')
 
     def test_host_without_gpt_falls_back_to_claude_then_gemini(self):
-        claude = routing.route(self.config, 'implement', capabilities={'claude-sonnet-5.5': ['medium'], 'gemini-4-carbon': ['medium']})
-        self.assertEqual((claude['status'], claude['model']), ('ready', 'claude-sonnet-5.5'))
-        gemini = routing.route(self.config, 'implement', capabilities={'gemini-4-carbon': ['low', 'medium']})
-        self.assertEqual((gemini['status'], gemini['model']), ('ready', 'gemini-4-carbon'))
+        for profile, effort in (('Standard', 'low'), ('Advanced', 'medium')):
+            with self.subTest(profile=profile):
+                capabilities = {'claude-sonnet-5.5': [effort], 'gemini-4-carbon': [effort]}
+                for model in list(capabilities):
+                    result = routing.route(self.config, 'implement', profile=profile, capabilities=capabilities)
+                    self.assertEqual((result['status'], result['model'], result['effort']), ('ready', model, effort))
+                    del capabilities[model]
 
-    def test_standard_uses_sol_when_terra_cannot_meet_required_effort(self):
-        capabilities = {'gpt-6.1-terra': ['low'], 'gpt-6.2-sol': ['medium'], 'claude-sonnet-5.5': ['medium']}
-        result = routing.route(self.config, 'refine', capabilities=capabilities)
+    def test_advanced_prefers_sol_over_provider_fallbacks(self):
+        capabilities = {'gpt-6.2-sol': ['medium'], 'claude-sonnet-5.5': ['medium']}
+        result = routing.route(self.config, 'refine', profile='Advanced', capabilities=capabilities)
         self.assertEqual((result['status'], result['profile'], result['model'], result['effort'],
-                          result['automatic_escalations_used']), ('ready', 'Standard', 'gpt-6.2-sol', 'medium', 0))
+                          result['automatic_escalations_used']), ('ready', 'Advanced', 'gpt-6.2-sol', 'medium', 0))
 
     def test_candidate_with_unsupported_effort_is_skipped(self):
-        result = routing.route(self.config, 'research', capabilities={'gpt-6.2-sol': ['medium'], 'claude-opus-5.5': ['high']})
-        self.assertEqual((result['model'], result['effort']), ('claude-opus-5.5', 'high'))
+        capabilities = {'gpt-6.3-astra': ['high'], 'claude-opus-5.5': ['medium']}
+        result = routing.route(self.config, 'research', capabilities=capabilities)
+        self.assertEqual((result['model'], result['effort']), ('claude-opus-5.5', 'medium'))
+
+    def test_automatic_routes_never_exceed_high(self):
+        for field in ('effort', 'escalated_effort'):
+            for effort in ('xhigh', 'max', 'ultra', 'persistent'):
+                config = deepcopy(self.config)
+                candidate = config['profiles']['Demanding']['candidates'][0]
+                if field == 'effort':
+                    del candidate['escalated_effort']
+                candidate[field] = effort
+                with self.subTest(field=field, effort=effort), self.assertRaises(routing.RouteError):
+                    routing.validate_config(config)
 
     def test_demanding_escalation_stays_on_current_model_or_blocks(self):
-        capabilities = {'gpt-6.2-sol': ['xhigh'], 'gemini-4-neon': ['high']}
+        capabilities = {'gpt-6.3-astra': ['high'], 'gemini-4-neon': ['medium']}
         initial = routing.route(self.config, 'smokes', profile='Demanding', capabilities=capabilities)
-        self.assertEqual((initial['status'], initial['model'], initial['effort']), ('ready', 'gemini-4-neon', 'high'))
+        self.assertEqual((initial['status'], initial['model'], initial['effort']), ('ready', 'gemini-4-neon', 'medium'))
         with self.assertRaisesRegex(routing.RouteError, 'requires the current worker model'):
             routing.route(self.config, 'smokes', escalate_from='Demanding', used_escalations=0,
                           capabilities=capabilities)
@@ -127,18 +150,18 @@ class RoutingTests(unittest.TestCase):
                                 capabilities=capabilities, current_model=initial['model'])
         self.assertEqual(blocked['status'], 'blocked')
         self.assertEqual(blocked['proposed_route']['model'], initial['model'])
-        capabilities[initial['model']].append('xhigh')
+        capabilities[initial['model']].append('high')
         result = routing.route(self.config, 'smokes', escalate_from='Demanding', used_escalations=0,
                                capabilities=capabilities, current_model=initial['model'])
         self.assertEqual((result['status'], result['model'], result['effort'], result['automatic_escalations_used']),
-                         ('ready', initial['model'], 'xhigh', 1))
+                         ('ready', initial['model'], 'high', 1))
         with self.assertRaises(routing.RouteError):
             routing.route(self.config, 'smokes', escalate_from='Demanding', used_escalations=0, current_model='unknown-model')
 
     def test_candidate_configuration_is_validated(self):
         for mutate in (lambda c: c['profiles']['Routine'].update(candidates=[]),
                        lambda c: c['profiles']['Routine']['candidates'].append(dict(c['profiles']['Routine']['candidates'][0])),
-                       lambda c: c['profiles']['Standard']['candidates'][0].update(escalated_effort='high')):
+                       lambda c: c['profiles']['Standard']['candidates'][0].update(escalated_effort='medium')):
             config = deepcopy(self.config)
             mutate(config)
             with self.subTest(), self.assertRaises(routing.RouteError):
@@ -149,9 +172,9 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(result['status'], 'ready')
         self.assertTrue(result['capabilities_checked'])
 
-    def test_host_without_xhigh_blocks_demanding_escalation(self):
+    def test_host_without_high_blocks_demanding_escalation(self):
         result = routing.route(self.config, 'smokes', escalate_from='Demanding', used_escalations=0,
-                               capabilities={'gpt-6.2-sol': ['high']}, current_model='gpt-6.2-sol')
+                               capabilities={'gpt-6.3-astra': ['medium']}, current_model='gpt-6.3-astra')
         self.assertEqual(result['status'], 'blocked')
 
     def test_new_local_skill_needs_explicit_profile(self):
@@ -162,13 +185,13 @@ class RoutingTests(unittest.TestCase):
     def test_new_local_demanding_assignment_can_escalate_effort(self):
         initial = routing.route(self.config, 'local-lore', profile='Demanding')
         model = initial['model']
-        available = {model: ['high', 'xhigh']}
+        available = {model: ['medium', 'high']}
         route = routing.route(self.config, 'local-lore', escalate_from=initial['profile'],
                               used_escalations=0, capabilities=available, current_model=model)
         self.assertEqual((route['status'], route['model'], route['effort'], route['automatic_escalations_used']),
-                         ('ready', model, 'xhigh', 1))
+                         ('ready', model, 'high', 1))
         unsupported = routing.route(self.config, 'local-lore', escalate_from=initial['profile'],
-                                    used_escalations=0, capabilities={model: ['high']}, current_model=model)
+                                    used_escalations=0, capabilities={model: ['medium']}, current_model=model)
         self.assertEqual(unsupported['status'], 'blocked')
         with self.assertRaises(routing.RouteError):
             routing.route(self.config, 'local-lore', escalate_from=initial['profile'],
@@ -189,7 +212,7 @@ class RoutingTests(unittest.TestCase):
                 status, result = self.cli(*args, *suffix)
                 self.assertEqual(status, expected)
                 if expected == 0:
-                    self.assertEqual((result['profile'], result['automatic_escalations_used']), ('Demanding', 1))
+                    self.assertEqual((result['profile'], result['automatic_escalations_used']), ('Advanced', 1))
                 else:
                     self.assertEqual(result['status'], 'error')
 
@@ -209,7 +232,7 @@ class RoutingTests(unittest.TestCase):
         status, result = self.cli(*args)
         self.assertEqual((status, result['status']), (2, 'error'))
         status, result = self.cli(*args, '--current-model', 'gemini-4-neon')
-        self.assertEqual((status, result['model'], result['effort']), (0, 'gemini-4-neon', 'xhigh'))
+        self.assertEqual((status, result['model'], result['effort']), (0, 'gemini-4-neon', 'high'))
 
     def test_disabling_automatic_escalation_is_respected(self):
         self.config['max_automatic_escalations'] = 0

@@ -8,9 +8,9 @@ Apply this contract when resolving substantive content choices across skills, ma
 
 | Skill | Owned information or artifact |
 | --- | --- |
-| Orchestrator | Delegated assignments, prerequisite/progress coordination, acceptance, and consolidated delivery; skill owners retain their artifacts |
+| Orchestrator | Direct and delegated assignments, prerequisite/progress coordination, acceptance, and consolidated delivery; skill owners retain their artifacts |
 | Init | Boundary configuration, access-policy consistency, and permission meaning |
-| Elevated Rights | Explicit activation and live task grant handling in ordinary chat. In Orchestrator mode the master coordinates activation for one assigned worker. |
+| Elevated Rights | Explicit activation and live task grant handling in ordinary chat. In Orchestrator mode the master coordinates activation for one selected executor (master or worker). |
 | Glossary | Canonical definitions, aliases, and terminology agreement status |
 | Refine | Refinement process, decision rationale, and MVP baseline |
 | Implement | Authorized execution of agreed small-task baselines, verification evidence, and implementation outcomes |
@@ -103,9 +103,7 @@ Project Context updates only its derived views and index. It returns gaps, confl
 ## Orchestrated callers
 
 With [Orchestrator](../../orchestrator/SKILL.md) active in this chat, the master
-coordinates continuation and supplies the one caller checkpoint. It dispatches
-each actual skill workflow, including assigned-choice handoffs and authorized
-Project Context maintenance, to a worker. Workers return owner updates and
+coordinates continuation and supplies the one caller checkpoint. It applies adaptive routing to workflows, including assigned-choice handoffs and authorized Project Context maintenance. Workers return owner updates and
 context deltas; they do not create per-worker checkpoints or parallel records.
 Existing ownership, approval, and whole-task question gates continue to apply.
 Outside this mode, the existing caller/worker rules remain unchanged.

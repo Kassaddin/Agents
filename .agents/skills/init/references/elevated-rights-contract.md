@@ -10,14 +10,13 @@ task, in the initial request or during operations. Quoting the phrase, discussin
 it, or reading or installing the skill leaves consent unchanged.
 
 In ordinary chat the agent performing the task is the recipient. In active
-Orchestrator mode the master handles activation as a control operation for one
-identified worker and its current assignment. Use the worker that unambiguously
-owns the requested work. If the initial request arrives before dispatch, retain
-the instruction in live coordination state. Dispatch the task through the usual
-authorized workflow and then handle the grant for the unambiguous assigned
-worker. Activation adds no delegation authority, extra worker, or grant for
-the master. A worker refers the user instruction to the master and waits for
-its decision before relying on the grant.
+Orchestrator mode the master handles activation for the selected executor
+(master or one identified worker). An explicit activation attached to the
+invocation selects the recommended viable route without a routing prompt.
+This narrow routing instruction supplies no other answer or delegation permission.
+Check dispatch authority separately before launching a worker. Bind consent
+only to the actual executor and current assignment. A mid-task grant applies
+to the existing executor. Workers refer activation to the master and wait.
 
 Derive the permitted resources, operations, and expected effects from the settled
 task or assignment and approved boundaries. If the intended recipient, task, or
@@ -76,8 +75,8 @@ state after session or live-context loss.
 
 Expire the grant on task or assignment completion, cancellation, revocation,
 recipient replacement, material rescoping, or session or live-context loss.
-A worker grant also expires when Orchestrator mode ends. A follow-up to the
-same live worker may continue within the original assignment and scope. The
+An Orchestrator grant also expires when Orchestrator mode ends. A follow-up to the
+same live executor may continue within the original assignment and scope. The
 grant never transfers to another task, agent, worker, replacement, dependency,
 master, or later invocation.
 
